@@ -33,15 +33,31 @@ async function run() {
 
     const database = client.db("bookDB");
     const bookCollection = database.collection("books");
+    const bookCommentCollection = database.collection("bookComments");
 
-    //Get all books
+    //get comments of the book
+    app.get("/comments", async (req, res) => {
+      const query = { bookID: req.query.bookID };
+      const cursor = bookCommentCollection.find(query).sort({ _id: -1 });
+      const result = await cursor.toArray();
+      res.send(result);
+    });
+
+    // Post a Comment
+    app.post("/comments", async (req, res) => {
+      const newComment = req.body;
+      const result = await bookCommentCollection.insertOne(newComment);
+      res.send(result);
+    });
+
+    //Get all books/ user's books
     app.get("/books", async (req, res) => {
       console.log(req.query);
       const query = {};
       if (req.query.userEmail) query.userEmail = req.query.userEmail;
       if (req.query.genre) query.genre = req.query.genre;
       if (req.query.genre) query.genre = req.query.genre;
-      console.log(query);
+      // console.log(query);
 
       const sortQuery = {};
       if (req.query.sort == "asc") sortQuery.rating = 1;
@@ -54,7 +70,7 @@ async function run() {
 
     //Get latest 6 books
     app.get("/books/latest", async (req, res) => {
-      const cursor = bookCollection.find({}).sort({ _id: -1 }).limit(6);
+      const cursor = bookCollection.find({}).sort({ created_at: -1 }).limit(6);
       const result = await cursor.toArray();
       res.send(result);
     });
